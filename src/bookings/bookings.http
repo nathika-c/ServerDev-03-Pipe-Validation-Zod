@@ -1,0 +1,63 @@
+@host = http://localhost:3000/v3
+
+### อ่านรายการหน้าแรก หน้าละ 3 รายการ ต้องได้รหัส 200
+GET {{host}}/bookings?page=1&limit=3
+
+### กรองตามห้องและวันที่ ต้องได้รหัส 200
+GET {{host}}/bookings?room=R301&date=2026-12-10
+
+### ค้นหาจากชื่อผู้จอง ต้องได้รหัส 200
+GET {{host}}/bookings/search?q=สมชาย
+
+### ดูรายการเดียว ต้องได้รหัส 200
+GET {{host}}/bookings/1
+
+### สร้างการจองใหม่ ต้องได้รหัส 201
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "สมาคม คนแก้บั๊ค",
+  "date": "2026-03-12",
+  "startHour": 9,
+  "hours": 2
+}
+
+### แก้ห้องและจำนวนชั่วโมงของการจอง id 11 ต้องได้รหัส 200
+PATCH {{host}}/bookings/11
+Content-Type: application/json
+
+{ "room": "R402", "hours": 3 }
+
+### ลบการจอง id 11 ต้องได้รหัส 204 และไม่มีส่วนเนื้อหา
+DELETE {{host}}/bookings/11
+
+### กรณีไม่พบรายการ ต้องได้รหัส 404
+GET {{host}}/bookings/999
+
+### ทดลองที่ 1: ส่งค่าผิดหลายฟิลด์พร้อมกัน ต้องได้รหัส 400 และ message เป็น array
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R999",
+  "bookedBy": "",
+  "date": "2026-02-30",
+  "startHour": 25,
+  "hours": 9
+}
+
+### ทดลองที่ 2: แอบส่ง id และ isAdmin ต้องได้ 201 แต่ id ต้องไม่ใช่ 1 และไม่มี isAdmin ในผลลัพธ์
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "id": 1,
+  "room": "R301",
+  "bookedBy": "ผู้ทดสอบ",
+  "date": "2026-12-10",
+  "startHour": 9,
+  "hours": 2,
+  "isAdmin": true
+}
