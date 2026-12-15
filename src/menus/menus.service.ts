@@ -6,10 +6,17 @@ export class MenusService {
   private items: Menu[] = [...menus];
   private nextId = 11;
 
-  findAll(shop: string | undefined, maxPrice: number | undefined, page: number, limit: number) {
+  findAll(
+    shop: string | undefined,
+    category: string | undefined,
+    maxPrice: number | undefined,
+    page: number,
+    limit: number,
+  ) {
     const filtered = this.items.filter(
       (m) =>
         (shop === undefined || m.shop === shop) &&
+        (category === undefined || m.category === category) &&
         (maxPrice === undefined || m.price <= maxPrice),
     );
     const start = (page - 1) * limit;

@@ -1,0 +1,218 @@
+@baseUrl = http://localhost:3000/v1
+
+### 1. อ่านรายการทั้งหมด -> 200, 10 รายการ
+GET {{baseUrl}}/v1/menus
+
+### 2. กรองคู่ -> 200, id 4 และ 5 เท่านั้น (id 6 ราคา 70 ต้องหายไป)
+GET {{baseUrl}}/v1/menus?shop=ร้านซุปยกล้อ&maxPrice=60
+
+### 3. ค้นจากชื่อร้าน -> 200, id 9 และ 10
+GET {{baseUrl}}/v1/menus/search?q=นวล
+
+### 4. maxPrice ไม่ใช่จำนวนเต็ม -> 400
+GET {{baseUrl}}/v1/menus?maxPrice=abc
+
+### 5. POST ถูกต้อง -> 201, id = 11
+POST {{baseUrl}}/v1/menus
+Content-Type: application/json
+
+{
+  "name": "ข้าวหมูทอดกระเทียม",
+  "shop": "ร้านทดสอบ",
+  "category": "rice",
+  "price": 55,
+  "spicyLevel": 1
+}
+
+### 6. POST price ต่ำกว่า 10 -> 400
+POST {{baseUrl}}/v1/menus
+Content-Type: application/json
+
+{
+  "name": "ข้าวหมูทอดกระเทียม",
+  "shop": "ร้านทดสอบ",
+  "category": "rice",
+  "price": 5,
+  "spicyLevel": 1
+}
+
+### 7. PATCH ส่ง id มาด้วย -> 200, id ยังเป็น 1, price เป็น 55
+PATCH {{baseUrl}}/v1/menus/1
+Content-Type: application/json
+
+{
+  "id": 99,
+  "price": 55
+}
+
+### 8. DELETE -> 204 ไม่มี body (ลบ id 11 จากข้อ 5)
+DELETE {{baseUrl}}/v1/menus/11
+****************************************************************************************
+@host = http://localhost:3000/v2
+
+### ===== กรณีสำเร็จ =====
+
+### S1: รายการแบบแบ่งหน้า (total 10, totalPages 4)
+GET {{host}}/menus?page=1&limit=3
+
+### S2: กรองด้วย category (total 2)
+GET {{host}}/menus?category=drink
+
+### S3: กรองด้วย maxPrice (total 4)
+GET {{host}}/menus?maxPrice=30
+
+### S4: กรองด้วย shop (total 3)
+GET {{host}}/menus?shop=ร้านซุปยกล้อ
+
+### S5: ค้นหาด้วยคำค้น (2 รายการ)
+GET {{host}}/menus/search?q=ชา
+
+### S6: ดูรายการเดียว
+GET {{host}}/menus/3
+
+### S7: เพิ่มเมนู (ชื่อมีช่องว่างหัวท้าย ต้องถูกตัด, ได้ id 11)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "  ผัดไทยกุ้งสด  ",
+  "shop": "ครัวคุณอั๋น",
+  "category": "noodle",
+  "price": 65,
+  "spicyLevel": 1
+}
+
+### S8: เพิ่มเครื่องดื่มที่ spicyLevel เป็น 0 (ผ่านกฎข้ามเขตข้อมูล, ได้ id 12)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "กาแฟเย็น",
+  "shop": "ชาละอ่อน",
+  "category": "drink",
+  "price": 35,
+  "spicyLevel": 0
+}
+
+### S9: แอบส่ง id เข้ามา (ต้องได้ 201 และ id ไม่ใช่ 1 คือได้ 13)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "เมนูแอบส่ง id",
+  "shop": "นวลนวล",
+  "category": "dessert",
+  "price": 40,
+  "spicyLevel": 0
+}
+
+### S10: แก้ไขบางเขตข้อมูล
+PATCH {{host}}/menus/3
+Content-Type: application/json
+
+{
+  "price": 45
+}
+
+### S11: ลบ
+DELETE {{host}}/menus/10
+
+### ===== กรณีข้อมูลผิด =====
+
+### E1: page = 0
+GET {{host}}/menus?page=0
+
+### E2: limit เกินขอบเขต
+GET {{host}}/menus?limit=100
+
+### E3: category ไม่อยู่ในรายการ
+GET {{host}}/menus?category=pizza
+
+### E4: maxPrice ติดลบ
+GET {{host}}/menus?maxPrice=-5
+
+### E5: maxPrice เป็นค่าว่าง
+GET {{host}}/menus?maxPrice=
+
+### E6: maxPrice ไม่ใช่ตัวเลข
+GET {{host}}/menus?maxPrice=abc
+
+### E7: คำค้นว่าง
+GET {{host}}/menus/search?q=
+
+### E8: ไม่ส่ง name และ price ต่ำกว่าขอบเขต
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "shop": "ครัวคุณอั๋น",
+  "category": "rice",
+  "price": 5,
+  "spicyLevel": 1
+}
+
+### E9: drink แต่ spicyLevel ไม่ใช่ 0 (กฎ refine)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ชามะนาวเผ็ด",
+  "shop": "ชาละอ่อน",
+  "category": "drink",
+  "price": 25,
+  "spicyLevel": 2
+}
+
+### E10: dessert แต่ spicyLevel ไม่ใช่ 0 (กฎ refine)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ไอติมพริก",
+  "shop": "นวลนวล",
+  "category": "dessert",
+  "price": 30,
+  "spicyLevel": 3
+}
+
+### E11: price เกินขอบเขต และ spicyLevel เกินขอบเขต
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ข้าวทองคำ",
+  "shop": "ครัวคุณอั๋น",
+  "category": "rice",
+  "price": 999,
+  "spicyLevel": 9
+}
+
+### E12: PATCH ด้วย Body ว่าง
+PATCH {{host}}/menus/3
+Content-Type: application/json
+
+{}
+
+### E13: PATCH ด้วยเขตข้อมูลส่วนเกิน (ได้ errors 2 รายการ)
+PATCH {{host}}/menus/3
+Content-Type: application/json
+
+{
+  "id": 99
+}
+
+### E14: PATCH เปลี่ยนเป็น drink พร้อม spicyLevel ที่ไม่ใช่ 0
+PATCH {{host}}/menus/3
+Content-Type: application/json
+
+{
+  "category": "drink",
+  "spicyLevel": 3
+}
+
+### E15: รหัสไม่ใช่ตัวเลข (ParseIntPipe)
+GET {{host}}/menus/abc
+
+### E16: ไม่พบรายการ
+GET {{host}}/menus/99

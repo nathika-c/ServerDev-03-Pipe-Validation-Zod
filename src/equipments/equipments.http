@@ -1,0 +1,185 @@
+@baseUrl = http://localhost:3000/v1
+
+### 1. อ่านรายการทั้งหมด -> 200, 10 รายการ
+GET {{baseUrl}}/v1/equipments
+
+### 2. กรองคู่ -> 200, id 4 และ 6 เท่านั้น
+GET {{baseUrl}}/v1/equipments?type=laptop&status=available
+
+### 3. ค้นหาไม่แยกตัวพิมพ์ -> 200, id 1 และ 2
+GET {{baseUrl}}/v1/equipments/search?q=CANON
+
+### 4. type ไม่อยู่ในรายการ -> 400
+GET {{baseUrl}}/v1/equipments?type=tv
+
+### 5. POST ถูกต้อง -> 201, id = 11
+POST {{baseUrl}}/v1/equipments
+Content-Type: application/json
+
+{
+  "name": "GoPro Hero 12",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 200,
+  "year": 2567
+}
+
+### 6. POST pricePerDay เกิน 5000 -> 400
+POST {{baseUrl}}/v1/equipments
+Content-Type: application/json
+
+{
+  "name": "GoPro Hero 12",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 9999,
+  "year": 2567
+}
+
+### 7. PATCH ส่ง id มาด้วย -> 200, id ยังเป็น 3, status เป็น repair
+PATCH {{baseUrl}}/v1/equipments/3
+Content-Type: application/json
+
+{
+  "id": 99,
+  "status": "repair"
+}
+
+### 8. DELETE -> 204 ไม่มี body (ลบ id 11 จากข้อ 5)
+DELETE {{baseUrl}}/v1/equipments/11
+******************************************************************************
+@host = http://localhost:3000/v2
+
+### ===== กรณีสำเร็จ =====
+
+### S1: รายการแบบแบ่งหน้า
+GET {{host}}/equipments?page=1&limit=3
+
+### S2: กรองด้วย type
+GET {{host}}/equipments?type=camera
+
+### S3: กรองด้วย status
+GET {{host}}/equipments?status=repair
+
+### S4: ค้นหาด้วยคำค้น
+GET {{host}}/equipments/search?q=canon
+
+### S5: ดูรายการเดียว
+GET {{host}}/equipments/3
+
+### S6: เพิ่มอุปกรณ์ (ข้อมูลถูกต้อง)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "  GoPro Hero 12  ",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 200,
+  "year": 2567
+}
+
+### S7: เพิ่มอุปกรณ์สถานะ repair ที่ pricePerDay เป็น 0 (ผ่านกฎข้ามเขตข้อมูล)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Projector เสีย",
+  "type": "projector",
+  "status": "repair",
+  "pricePerDay": 0,
+  "year": 2560
+}
+
+### S8: แก้ไขบางเขตข้อมูล
+PATCH {{host}}/equipments/3
+Content-Type: application/json
+
+{
+  "pricePerDay": 420
+}
+
+### S9: ลบ
+DELETE {{host}}/equipments/10
+
+### ===== กรณีข้อมูลผิด =====
+
+### E1: page = 0
+GET {{host}}/equipments?page=0
+
+### E2: limit เกินขอบเขต
+GET {{host}}/equipments?limit=100
+
+### E3: type ไม่อยู่ในรายการ
+GET {{host}}/equipments?type=tablet
+
+### E4: คำค้นว่าง
+GET {{host}}/equipments/search?q=
+
+### E5: ไม่ส่ง name และ pricePerDay ติดลบ
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "type": "laptop",
+  "status": "available",
+  "pricePerDay": -5,
+  "year": 2565
+}
+
+### E6: status เป็น repair แต่ pricePerDay ไม่ใช่ 0
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Dell Latitude 7440",
+  "type": "laptop",
+  "status": "repair",
+  "pricePerDay": 200,
+  "year": 2566
+}
+
+### E7: year เกินขอบเขต และ pricePerDay เป็นทศนิยม
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Sony A7 IV",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 99.5,
+  "year": 2570
+}
+
+### E8: แอบส่ง id เข้ามา (ต้องได้ 201 และ id ถูกตัดทิ้ง)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "อุปกรณ์แอบส่ง id",
+  "type": "sensor",
+  "status": "available",
+  "pricePerDay": 60,
+  "year": 2565
+}
+
+### E9: PATCH ด้วย Body ว่าง
+PATCH {{host}}/equipments/3
+Content-Type: application/json
+
+{}
+
+### E10: PATCH ด้วยเขตข้อมูลส่วนเกิน
+PATCH {{host}}/equipments/3
+Content-Type: application/json
+
+{
+  "id": 99
+}
+
+### E11: รหัสไม่ใช่ตัวเลข (ParseIntPipe)
+GET {{host}}/equipments/abc
+
+### E12: ไม่พบรายการ
+GET {{host}}/equipments/99

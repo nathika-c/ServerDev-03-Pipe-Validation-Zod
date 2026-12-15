@@ -1,4 +1,4 @@
-@host = http://localhost:3000/v3
+@host = http://localhost:3000/v1
 
 ### อ่านรายการหน้าแรก หน้าละ 3 รายการ ต้องได้รหัส 200
 GET {{host}}/bookings?page=1&limit=3
@@ -61,3 +61,77 @@ Content-Type: application/json
   "hours": 2,
   "isAdmin": true
 }
+****************************************************************************************************************
+@host = http://localhost:3000/v2
+
+### ===== กรณีสำเร็จ =====
+
+### S1: รายการแบบแบ่งหน้า (total 10, totalPages 4)
+GET {{host}}/bookings?page=1&limit=3
+
+### S2: กรองด้วย room (total 3)
+GET {{host}}/bookings?room=R301
+
+### S3: กรองด้วย date (total 1)
+GET {{host}}/bookings?date=2026-07-03
+
+### S4: กรองด้วย room และ date พร้อมกัน (total 1)
+GET {{host}}/bookings?room=R402&date=2026-10-09
+
+### S5: ค้นหาจากชื่อผู้จอง (1 รายการ)
+GET {{host}}/bookings/search?q=สมศรี
+
+### S6: ดูรายการเดียว
+GET {{host}}/bookings/3
+
+### S7: สร้างการจอง (ชื่อมีช่องว่างหัวท้าย ต้องถูกตัด, ได้ id 11)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "  สมนึก ทดสอบ  ",
+  "date": "2026-11-20",
+  "startHour": 9,
+  "hours": 2
+}
+
+### S8: ขอบเวลา 18 + 2 = 20 พอดี และวันอธิกสุรทินที่ถูกต้อง (ผ่าน, ได้ id 12)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R402",
+  "bookedBy": "สมใจ ปลายวัน",
+  "date": "2028-02-29",
+  "startHour": 18,
+  "hours": 2
+}
+
+### S9: แอบส่ง id เข้ามา (ต้องได้ 201 และ id ไม่ใช่ 1 คือได้ 13)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "id": 1,
+  "room": "R302",
+  "bookedBy": "แอบส่ง id",
+  "date": "2026-12-01",
+  "startHour": 10,
+  "hours": 1
+}
+
+### S10: แก้ไขบางเขตข้อมูล
+PATCH {{host}}/bookings/3
+Content-Type: application/json
+
+{
+  "hours": 2
+}
+
+### S11: ลบ
+DELETE {{host}}/bookings/10
+
+### ===== กรณีข้อมูลผิด =====
+
+### E1:
