@@ -56,3 +56,42 @@ Content-Type: application/json
   "year": 2567,
   "isVerified": true
 }
+
+*****************************************************************************
+
+### 1 แสดงรายการ (200)
+GET http://localhost:3000/v1/books?page=1&limit=5
+
+### 2 ค้นหา (200)
+GET http://localhost:3000/v1/books/search?q=สถาปัตยกรรม
+
+### 3 เพิ่มหนังสือ (201)
+# @name createBook
+POST http://localhost:3000/v1/books
+Content-Type: application/json
+
+{ "title": "สถาปัตยกรรมระบบฝั่งเซิร์ฟเวอร์", "author": "อรรถวิท ชังคมานนท์",
+  "category": "programming", "price": 450, "year": 2569,
+  "isbn": "9780000000001", "stock": 2 }
+
+### 4 ISBN ซ้ำ (409)
+POST http://localhost:3000/v1/books
+Content-Type: application/json
+
+{ "title": "ทดสอบซ้ำ", "author": "ทดสอบ", "category": "programming",
+  "price": 100, "year": 2569, "isbn": "9780000000001" }
+
+### 5 id ไม่ใช่ตัวเลข (400)
+GET http://localhost:3000/v1/books/abc
+
+### 6 แก้ไข (200)
+PATCH http://localhost:3000/v1/books/{{createBook.response.body.$.id}}
+Content-Type: application/json
+
+{ "price": 460, "stock": 3 }
+
+### 7 อ่านกลับ (200)
+GET http://localhost:3000/v1/books/{{createBook.response.body.$.id}}
+
+### 8 ลบ (204)
+DELETE http://localhost:3000/v1/books/{{createBook.response.body.$.id}}

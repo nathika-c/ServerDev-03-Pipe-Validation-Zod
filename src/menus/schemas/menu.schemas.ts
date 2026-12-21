@@ -24,6 +24,10 @@ const MenuBaseSchema = z.object({
     .int('spicyLevel ต้องเป็นจำนวนเต็ม')
     .min(0, 'spicyLevel ต้องตั้งแต่ 0 ขึ้นไป')
     .max(5, 'spicyLevel ต้องไม่เกิน 5'),
+  sku: z.string().trim()
+    .min(1, 'sku ต้องไม่เป็นข้อความว่าง')
+    .max(20, 'sku ต้องยาวไม่เกิน 20 อักขระ')
+    .optional(),
 });
 
 const NOT_SPICY_MESSAGE =
@@ -82,3 +86,12 @@ export type CreateMenuDto = z.infer<typeof CreateMenuSchema>;
 export type UpdateMenuDto = z.infer<typeof UpdateMenuSchema>;
 export type QueryMenusDto = z.infer<typeof QueryMenusSchema>;
 export type SearchMenusDto = z.infer<typeof SearchMenusSchema>;
+
+export const MenuIdSchema = z.object({
+  id: z.string()
+    .regex(/^\d+$/, 'id ต้องเป็นจำนวนเต็ม')
+    .transform(Number)
+    .pipe(z.number().int().max(2_147_483_647, 'id อยู่นอกช่วงของชนิด INT')),
+});
+export type MenuIdDto = z.infer<typeof MenuIdSchema>;
+    

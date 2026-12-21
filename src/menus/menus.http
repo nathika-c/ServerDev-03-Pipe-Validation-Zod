@@ -216,3 +216,37 @@ GET {{host}}/menus/abc
 
 ### E16: ไม่พบรายการ
 GET {{host}}/menus/99
+
+***********************************************
+### A เพิ่มเมนู (201)
+POST http://localhost:3000/v3/menus
+Content-Type: application/json
+
+{ "name": "ข้าวผัดหมู", "shop": "ครัวคุณอั๋น", "category": "rice",
+  "price": 50, "spicyLevel": 1, "sku": "RICE-001" }
+
+### B sku ซ้ำ (409)
+POST http://localhost:3000/v3/menus
+Content-Type: application/json
+
+{ "name": "ข้าวผัดไก่", "shop": "ครัวคุณอั๋น", "category": "rice",
+  "price": 50, "spicyLevel": 1, "sku": "RICE-001" }
+
+### C แก้ไขรายการที่ไม่มี (404)
+PATCH http://localhost:3000/v3/menus/99999
+Content-Type: application/json
+
+{ "price": 60 }
+
+### D ข้อมูลผิดกฎ (400)
+POST http://localhost:3000/v3/menus
+Content-Type: application/json
+
+{ "name": "ชาเย็น", "shop": "ชาละอ่อน", "category": "drink",
+  "price": 25, "spicyLevel": 3 }
+
+### E รายการทั้งหมด (200)
+GET http://localhost:3000/v3/menus?limit=20
+
+### F ค้นหา (200)
+GET http://localhost:3000/v3/menus/search?q=ชา
